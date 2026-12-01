@@ -5,19 +5,27 @@ import { showsDraftNotice } from "@/lib/review";
 import { resolveSlot } from "@/lib/slot";
 import type { Phrase } from "@/lib/types";
 import { useSpeech } from "@/lib/useSpeech";
+import { cn } from "@/lib/utils";
 import { DraftNotice } from "./DraftNotice";
 import { LikelyReplies } from "./LikelyReplies";
 import { SaveButton } from "./SaveButton";
-import { ShowTrigger } from "./ShowTrigger";
+import { ShowTrigger, canShow } from "./ShowTrigger";
 import { SlotSentence } from "./SlotSentence";
 import { SpeakButton } from "./SpeakButton";
 
+/** The card's two headline lines: the English and the Spanish, same size. */
+const LINE = "text-[24px] leading-[29px]";
+
 /**
- * One phrase in the list. The look is editorial; the interaction is fast
- * (SPEC.md §5) — everything needed at a counter is visible without a tap.
+ * One phrase in the list (Figma: "Situation — Food & Drink").
  *
- * `natural` leads because it is what a native speaker would actually say.
- * `literal` only appears when it differs, so the card does not repeat itself.
+ * The English leads, large and light, with Save beside it; a rule; then the
+ * Spanish, bold, with Speak beside it. The pronunciation guide is not on the
+ * card: it shows in the full-screen view, which the Spanish and the expand
+ * icon both open (SPEC.md §14).
+ *
+ * `literal` only appears when it differs from `natural`, as the more formal
+ * thing you could also say, so the card does not repeat itself.
  */
 export function PhraseCard({
   phrase: given,
@@ -41,60 +49,91 @@ export function PhraseCard({
   // Absent on presets (always Spanish); translation results are
   // bidirectional, so an es->en result must not be read or marked as Spanish.
   const language = phrase.targetLanguage ?? "es";
+  const hasReplies = (phrase.replies?.length ?? 0) > 0;
+  const literalSpeakId = `literal:${phrase.id}`;
 
   return (
-    <article className="rounded-card border border-hairline bg-card p-5 shadow-soft">
+    <article className="rounded-card border border-hairline bg-card px-7 pt-7 pb-4 shadow-soft">
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1">
-            {options && option ? (
-              <SlotSentence
-                template={given.sourceText}
-                options={options}
-                value={option.id}
-                onChange={setOptionId}
-              />
-            ) : (
-              <p className="text-small min-w-0 text-muted">{phrase.sourceText}</p>
-            )}
-            {/* High-stakes text no fluent speaker has checked yet (SPEC.md §14). */}
-            {draftNotice && <DraftNotice className="-my-1.5" />}
-          </div>
-          {/* The phrase is the control: tap it to show it full screen. */}
-          <ShowTrigger phrase={phrase}>
-            <span lang={language} className="text-h2 block text-ink">
-              {phrase.natural}
-            </span>
-            <span className="text-small mt-1 block text-muted italic">{phrase.pronunciation}</span>
-          </ShowTrigger>
+        <div className="flex min-w-0 flex-1 items-start gap-1">
+          {options && option ? (
+            <SlotSentence
+              template={given.sourceText}
+              options={options}
+              value={option.id}
+              onChange={setOptionId}
+              className={cn(LINE, "font-light text-ink")}
+            />
+          ) : (
+            <p className={cn(LINE, "min-w-0 font-light text-ink")}>{phrase.sourceText}</p>
+          )}
+          {/* High-stakes text no fluent speaker has checked yet (SPEC.md §14). */}
+          {draftNotice && <DraftNotice className="-my-1.5" />}
         </div>
-
-        <div className="flex shrink-0 flex-col gap-2">
-          <SpeakButton
-            onSpeak={() => speak(phrase.id, phrase.natural, language)}
-            isSpeaking={speakingId === phrase.id}
-            supported={supported}
-            label={phrase.natural}
-          />
-          <SaveButton phrase={phrase} />
-        </div>
+        <SaveButton phrase={phrase} />
       </div>
 
-      {(showLiteral || phrase.culturalNote || phrase.replies?.length) && (
-        <div className="mt-4 space-y-2 border-t border-hairline pt-4">
-          {showLiteral && (
-            <p className="text-small text-muted">
-              <span className="text-ink">More formal:</span>{" "}
-              <span lang={language}>{phrase.literal}</span>
-            </p>
+      <hr aria-hidden className="my-6 border-hairline" />
+
+      <div className="flex items-start justify-between gap-4">
+        {/* The phrase is the control: tap it to show it full screen. */}
+        <ShowTrigger phrase={phrase} variant="plain" className="min-w-0 flex-1">
+          <span lang={language} className={cn(LINE, "block font-semibold text-ink")}>
+            {phrase.natural}
+          </span>
+        </ShowTrigger>
+        <SpeakButton
+          onSpeak={() => speak(phrase.id, phrase.natural, language)}
+          isSpeaking={speakingId === phrase.id}
+          supported={supported}
+          label={phrase.natural}
+        />
+      </div>
+
+      {showLiteral && (
+        <div className="text-small mt-5 text-muted">
+          <p className="font-medium">You could also say:</p>
+          <ul className="mt-2 list-disc pl-[18px]">
+            <li>
+              {supported ? (
+                <button
+                  type="button"
+                  lang={language}
+                  onClick={() => speak(literalSpeakId, phrase.literal, language)}
+                  aria-label={`Read ${phrase.literal} aloud`}
+                  className={cn(
+                    "underline underline-offset-[3px] hover:text-ink",
+                    speakingId === literalSpeakId && "text-ink",
+                  )}
+                >
+                  {phrase.literal}
+                </button>
+              ) : (
+                <span lang={language}>{phrase.literal}</span>
+              )}{" "}
+              (more formal)
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {phrase.culturalNote && (
+        <p className="text-small mt-5 text-muted">
+          <span className="font-semibold">Good to know: </span>
+          {phrase.culturalNote}
+        </p>
+      )}
+
+      {/* "They might say" on the left, the expand icon pinned right. The icon
+          sits over the summary row so the opened list keeps the full width. */}
+      {(hasReplies || canShow(phrase)) && (
+        <div className="relative mt-3">
+          {hasReplies ? (
+            <LikelyReplies phraseId={phrase.id} replies={phrase.replies!} lang={phrase.locale} />
+          ) : (
+            <div aria-hidden className="h-11" />
           )}
-          {phrase.culturalNote && (
-            <p className="text-small text-muted">{phrase.culturalNote}</p>
-          )}
-          {/* Behind one tap in a list, so the list stays scannable (SPEC.md §14). */}
-          {phrase.replies && phrase.replies.length > 0 && (
-            <LikelyReplies phraseId={phrase.id} replies={phrase.replies} lang={phrase.locale} />
-          )}
+          <ShowTrigger phrase={phrase} variant="glyph" className="absolute top-0 -right-3.5" />
         </div>
       )}
     </article>

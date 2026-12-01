@@ -6,7 +6,7 @@ import { momentsFor } from "@/lib/moments";
 import { phrasesForCategory } from "@/lib/phrases";
 import type { Phrase } from "@/lib/types";
 import { CategoryBanner } from "@/components/CategoryBanner";
-import { Eyebrow } from "@/components/Eyebrow";
+import { MomentChips } from "@/components/MomentChips";
 import { PhraseCard } from "@/components/PhraseCard";
 
 export function generateStaticParams() {
@@ -56,37 +56,29 @@ export default async function CategoryPage({
       <CategoryBanner category={category} />
 
       {groups.length > 1 && (
-        <nav
-          aria-label={`Jump to a part of ${categoryLabel(category)}`}
+        <MomentChips
+          label={`Jump to a part of ${categoryLabel(category)}`}
+          groups={groups.map(({ moment, label }) => ({ moment, label }))}
           className={`sticky z-[5] mt-6 border-b border-hairline bg-canvas/95 backdrop-blur-sm ${STICK_BELOW_HEADER}`}
-        >
-          {/* One row that scrolls sideways, so the chips never push the list down. */}
-          <ul className="mx-auto flex max-w-3xl gap-2 overflow-x-auto px-4 py-2.5">
-            {groups.map((group) => (
-              <li key={group.moment} className="shrink-0">
-                <a
-                  href={`#${group.moment}`}
-                  className="text-small flex min-h-11 items-center rounded-full border border-ink px-4 font-semibold text-ink transition hover:bg-sand/60 motion-reduce:transition-none"
-                >
-                  {group.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        />
       )}
 
-      <div className="mx-auto mt-6 max-w-3xl space-y-8 px-4">
+      <div className="mx-auto mt-7 max-w-3xl space-y-10 px-4">
         {groups.map((group) => (
           <section
             key={group.moment}
             id={group.moment}
             aria-labelledby={`${group.moment}-heading`}
-            className={`space-y-3 ${SCROLL_BELOW_CHIPS}`}
+            className={`space-y-7 ${SCROLL_BELOW_CHIPS}`}
           >
-            <Eyebrow as="h2" id={`${group.moment}-heading`}>
+            {/* A tab that runs in from the left edge of the screen (Figma). */}
+            <h2
+              id={`${group.moment}-heading`}
+              className="text-eyebrow -ml-4 inline-flex h-[39px] items-center gap-2 rounded-r-full bg-brand pr-[22px] pl-5 uppercase text-inverse"
+            >
+              <span aria-hidden className="h-px w-5 shrink-0 bg-inverse" />
               {group.label}
-            </Eyebrow>
+            </h2>
             <PhraseList phrases={group.phrases} />
           </section>
         ))}
@@ -105,7 +97,7 @@ export default async function CategoryPage({
 
 function PhraseList({ phrases }: { phrases: Phrase[] }) {
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-7">
       {phrases.map((phrase) => (
         <li key={phrase.id}>
           <PhraseCard phrase={phrase} />

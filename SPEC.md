@@ -629,8 +629,9 @@ Built in this order, each phase shipped before the next:
 
 - `ShowMode` splits into a presentational `ShowSurface` (the section 12 layout, speak button and wake lock) and the loader that feeds it a show card. `/cards/[id]` behaves as before.
 - Any phrase opens the same surface as a **client overlay, not a route**: the phrase may come from the bundle, from a translate result held in memory, or from IndexedDB, and the overlay is handed the phrase it was opened from. It therefore works offline everywhere with no lookup and no service-worker change.
-- Entry point: on a phrase card and in the essentials list, **the phrase itself is the control** — tapping the Spanish opens it, and a small expand glyph marks it as tappable. A third round button would add about 50px to every card in a list that is meant to be dense. The translate result has room, so it gets an icon button in its action row. Either way it appears only when the phrase's target language is the locale's language; an es→en result has nothing to show a local.
+- Entry point: in the essentials list, **the phrase itself is the control** — tapping the Spanish opens it, and a small expand glyph marks it as tappable. On a phrase card the Spanish is a control too, and the card's bottom row ends in a bare expand icon (no border, so it adds no row of its own). The translate result has room, so it gets an icon button in its action row. Either way it appears only when the phrase's target language is the locale's language; an es→en result has nothing to show a local.
 - The overlay shows **`natural`** (the card leads with it and speaks it). Show cards keep `literal` (section 12).
+- The overlay shows the phrase's pronunciation guide under the text. Phrase cards don't show it (see "Phrase card layout" below), so this is where a traveller reads it.
 - Short phrases scale up beyond the `display` minimum. Long ones wrap at it.
 - Close control, Escape, and the device's back button all close it. The overlay pushes a history entry so Back closes the overlay instead of leaving the page.
 - It is a native `<dialog>` opened with `showModal()`: focus is trapped and returns to the Show button on close.
@@ -665,8 +666,18 @@ A **moment** is a sub-group within a category ("Ordering", "Paying"). In code it
 
 - Moment slugs are lowercase English and permanent, with labels in `src/lib/labels.ts` (section 2, rule 3). They are unique within a category, not globally, so data keys on `category + moment`. The ordered list per category lives in `src/lib/moments.ts`.
 - `phrases.moment` is nullable. A phrase with none falls into an unlabelled group at the end, so locales without moments keep working.
-- The category page stays one scrolling page. Under the banner, a sticky row of chips jumps to each group; each group is led by an eyebrow heading. Nothing is hidden behind a tap.
+- The category page stays one scrolling page. Under the banner, a sticky row of chips jumps to each group; the chip for the group on screen is filled. Each group is led by a heading styled as an indigo tab that runs in from the left edge of the screen.
 - Every es-419 preset has a pronunciation guide before moments ship, so all 100 phrases show, not the 50 that had guides. Eight `general` phrases that were not essentials had no page to appear on; they keep their ids and move to the category a traveller would look in (for example "Where is the ATM?" to shopping).
+
+### Phrase card layout
+
+Revised 2026-12-01 to the Figma frame "Situation — Food & Drink".
+
+- The English leads at 24px light, with Save beside it; a rule; then `natural` at 24px semibold, with Speak beside it.
+- `literal`, when it differs from `natural`, shows as "You could also say:" with "(more formal)"; tapping it reads it aloud. No other alternatives are authored.
+- The cultural note shows as "Good to know:".
+- The bottom row is "They might say" and the expand icon.
+- **The pronunciation guide is not on the card.** It shows in the full-screen overlay. The card used to show it in italics under the Spanish.
 
 ### Likely replies
 

@@ -89,6 +89,7 @@ export function ShowPhraseOverlay({ phrase, onClose }: { phrase: Phrase; onClose
           sourceText={phrase.sourceText}
           speakId={`show:${phrase.id}`}
           speakLabel={phrase.natural}
+          pronunciation={phrase.pronunciation}
           scale
         />
       </ShowSurface>

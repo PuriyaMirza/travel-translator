@@ -588,3 +588,27 @@ Append-only. Entries are never rewritten or deleted — see CLAUDE.md.
   - Apply migrations 003–005 and the seeds to Neon production?
   - Is the `ANTHROPIC_API_KEY` on Vercel valid? The preview's was rejected on 2026-11-13 (see phase 2).
 - Verified with Playwright (iPhone 13 emulation): 98 cards across the six pages, 9 of them templates, no leftover markers; choosing "shellfish" changes the Spanish and the pronunciation; the overlay shows the filled sentence; saving stores the filled sentence with no template fields; switching option shows it as not yet saved; the vault marks the saved allergy sentence as draft; "Something else…" lands on `/translate` prefilled. lint, typecheck and build pass; the snapshot is in no client chunk.
+
+### [2026-12-01 13:10] Phrase card and category page restyled to the Figma frame
+- **Milestone:** M8 (design revision, requested by the owner; not one of the six phases)
+- **Files:** created `src/components/MomentChips.tsx`; modified `src/components/PhraseCard.tsx`, `PhraseCardSkeleton.tsx`, `ShowTrigger.tsx`, `ShowSurface.tsx`, `ShowPhraseOverlay.tsx`, `SlotSentence.tsx`, `src/app/phrasebook/[category]/page.tsx`, `SPEC.md`, `CLAUDE.md`, `BUILDLOG.md`.
+- **Decisions:**
+  - Card: English 24px light with Save beside it, a rule, Spanish 24px semibold with Speak beside it, 28px padding. The bottom row is "They might say" plus a bare expand icon (new `ShowTrigger` variant `glyph`). The Spanish still opens the overlay too (variant `plain`, no inline glyph, so the icon isn't drawn twice).
+  - `literal` became "You could also say: … (more formal)", tappable to hear it. The cultural note became "Good to know:". No new alternative Spanish was written; the Figma's "La carta" / "Para dos" examples have no data field and were not added.
+  - The full-screen overlay now shows the pronunciation in Fraunces italic, mint on navy (`ShowText` gained an optional `pronunciation` prop). Show cards (`/cards/[id]`) don't pass it and are unchanged.
+  - `MomentChips` fills the chip of the group on screen, using an IntersectionObserver band from 150px below the top to 40% down. A tap marks its chip straight away.
+  - Group headings are indigo tabs running in from the screen's left edge (`-ml-4`). Gaps between cards went from 12px to 28px, as in the frame.
+  - `PhraseCardSkeleton` was reshaped to the new card. Its accessible name changed from "Translating" (wrong: it is only used for the cards list, the vault and edit) to "Loading".
+  - The vault and the trip-pack preview use `PhraseCard`, so they changed too. `TranslationResult` and `EssentialPhrases` have their own layouts and did not change.
+- **Deviations:**
+  - **Pronunciation is off the card**, which the owner chose (option B). SPEC.md §14 now says so. It is one tap away now, where it used to be visible at a glance. That cuts against the §1 promise of "pronunciation you can read aloud".
+  - The cards are taller and the list less dense than SPEC.md §5 "editorial header, dense body" intends: a card with a note and an alternative is roughly 400px tall at phone width, against roughly 250px before (estimated from screenshots, not measured).
+- **Incomplete:**
+  - Speak buttons were not seen in Playwright: headless Chromium has no voices, so `useSpeech` hides them as designed. The tappable "You could also say" link has the same gate, so its underline was not seen either. Both are untested on a real phone.
+  - The active chip's observer band was checked by tapping a chip, not by slow scrolling through every group.
+  - No offline run this time; nothing here touches data or the service worker.
+  - `npm run build` first stopped on a Next.js 16.4.3 security notice (from `node_modules/next/dist/lib/upgrade/nudge.js`) and passed when retried. Next.js was not upgraded.
+- **Open questions:**
+  - Upgrade Next.js for the security advisory the build reports? That is a dependency change, so it needs the owner's approval.
+  - Should "Good to know" and "You could also say" fold behind a tap in lists to recover density?
+- Verified with Playwright (iPhone 13 emulation, production build): 17 cards on the dining page, no pronunciation on any card, 4 tab headings, "They might say" opens, tapping "Paying" fills that chip, the expand icon and the Spanish both open the overlay with the pronunciation, Escape closes it, no page errors. A fill-in-the-blank card renders with its chip at 14px inside the 24px line. lint, typecheck and build pass.
