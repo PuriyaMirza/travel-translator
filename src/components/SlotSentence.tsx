@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { SLOT_MARKER, blankSlot } from "@/lib/slot";
 import type { SlotOption } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 /** The select value that means "none of these": not an option id. */
 const OTHER = "__other";
@@ -25,7 +26,10 @@ export function SlotSentence({
   options,
   value,
   onChange,
+  className,
 }: {
+  /** Type and colour of the sentence; the chip keeps its own size. */
+  className?: string;
   /** The English template, containing the slot marker once. */
   template: string;
   options: SlotOption[];
@@ -37,7 +41,7 @@ export function SlotSentence({
   const [before, after = ""] = template.split(SLOT_MARKER);
 
   return (
-    <p className="text-small flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-muted">
+    <p className={cn("text-small flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-muted", className)}>
       {before.trim() && <span>{before.trim()}</span>}
       <span className="relative inline-flex max-w-full">
         <select
@@ -52,7 +56,7 @@ export function SlotSentence({
             }
             onChange(event.target.value);
           }}
-          className="min-h-9 max-w-full appearance-none truncate rounded-full border border-ink bg-sand/50 py-1 pr-8 pl-3 font-semibold text-ink focus:border-brand focus:outline-none"
+          className="text-small min-h-9 max-w-full appearance-none truncate rounded-full border border-ink bg-sand/50 py-1 pr-8 pl-3 font-semibold text-ink focus:border-brand focus:outline-none"
         >
           {options.map((option) => (
             <option key={option.id} value={option.id}>

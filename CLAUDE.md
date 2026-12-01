@@ -189,6 +189,11 @@ proposal only.
   full-screen surface. `ShowMode.tsx` feeds it a show
   card at `/cards/[id]`; `ShowPhraseOverlay.tsx` feeds it
   any phrase in a `<dialog>`, opened by `ShowTrigger.tsx`.
+- **Phrase card:** `PhraseCard.tsx` follows the Figma
+  frame "Situation — Food & Drink" (SPEC.md §14, "Phrase
+  card layout"). No pronunciation on the card; the
+  overlay shows it. Category headings are indigo tabs,
+  chips are `MomentChips.tsx`.
 - **Traveller:** `src/lib/traveller.ts` — speaker gender
   plus the onboarding answers, sent with every model
   call and validated server-side by `parseTraveller()`.

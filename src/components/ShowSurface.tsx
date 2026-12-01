@@ -52,6 +52,7 @@ export function ShowText({
   sourceText,
   speakId,
   speakLabel,
+  pronunciation,
   scale = false,
 }: {
   /** What the other person reads. */
@@ -64,6 +65,8 @@ export function ShowText({
   sourceText: string;
   speakId: string;
   speakLabel: string;
+  /** How to say `text`. Phrase cards don't show it, so the overlay does. */
+  pronunciation?: string;
   scale?: boolean;
 }) {
   const { speak, speakingId, supported } = useSpeech();
@@ -79,6 +82,9 @@ export function ShowText({
       >
         {text}
       </p>
+      {pronunciation && (
+        <p className="font-display text-lead mt-4 whitespace-pre-line text-sea">{pronunciation}</p>
+      )}
       {/* Not `text-muted`: since the Stamp blues re-skin that is indigo, which is
           unreadable on navy. The user must be able to read what they are showing. */}
       <p className="text-small mt-6 whitespace-pre-line text-inverse/70">{sourceText}</p>
