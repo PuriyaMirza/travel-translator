@@ -34,7 +34,7 @@ export function VaultList({ draftNoticeKeys = [] }: { /** Text keys of presets s
 
   if (state.status === "loading") {
     return (
-      <div className="space-y-3">
+      <div className="space-y-7">
         <PhraseCardSkeleton />
         <PhraseCardSkeleton />
         <PhraseCardSkeleton />
@@ -128,7 +128,7 @@ export function VaultList({ draftNoticeKeys = [] }: { /** Text keys of presets s
             </div>
           )}
 
-          <ul className="space-y-3">
+          <ul className="space-y-7">
             {shown.map((saved) => {
               const phrase: Phrase = {
                 ...saved,

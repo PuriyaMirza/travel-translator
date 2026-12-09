@@ -4,8 +4,8 @@ import { brand } from "@/lib/brand";
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-// Opaque (iOS fills transparency with black). Colours mirror --brand and
-// --bg-main.
+// Opaque (iOS fills transparency with black). Colours mirror --bg-dark and
+// --text-inverse: a stone initial on navy.
 export default function AppleIcon() {
   return new ImageResponse(
     (

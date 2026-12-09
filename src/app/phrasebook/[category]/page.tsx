@@ -5,8 +5,7 @@ import { categoryLabel, momentLabel } from "@/lib/labels";
 import { momentsFor } from "@/lib/moments";
 import { phrasesForCategory } from "@/lib/phrases";
 import type { Phrase } from "@/lib/types";
-import { CategoryBanner } from "@/components/CategoryBanner";
-import { Eyebrow } from "@/components/Eyebrow";
+import { CategoryHeader } from "@/components/CategoryHeader";
 import { PhraseCard } from "@/components/PhraseCard";
 
 export function generateStaticParams() {
@@ -22,7 +21,8 @@ export async function generateMetadata({
 }
 
 // The app header is 62px plus a 1px rule, under the top safe area. The chip
-// row sticks below it, and a group scrolled to by a chip stops below both.
+// row (64px) sticks below it, and a group scrolled to by a chip stops below
+// both with room to spare.
 const STICK_BELOW_HEADER = "top-[calc(63px+env(safe-area-inset-top))]";
 const SCROLL_BELOW_CHIPS = "scroll-mt-[calc(63px+env(safe-area-inset-top)+80px)]";
 
@@ -53,12 +53,12 @@ export default async function CategoryPage({
 
   return (
     <main className="flex-1 pb-16">
-      <CategoryBanner category={category} />
+      <CategoryHeader category={category} />
 
       {groups.length > 1 && (
         <nav
           aria-label={`Jump to a part of ${categoryLabel(category)}`}
-          className={`sticky z-[5] mt-6 border-b border-hairline bg-canvas/95 backdrop-blur-sm ${STICK_BELOW_HEADER}`}
+          className={`sticky z-[5] mt-6 bg-canvas/95 backdrop-blur-sm ${STICK_BELOW_HEADER}`}
         >
           {/* One row that scrolls sideways, so the chips never push the list down. */}
           <ul className="mx-auto flex max-w-3xl gap-2 overflow-x-auto px-4 py-2.5">
@@ -66,7 +66,7 @@ export default async function CategoryPage({
               <li key={group.moment} className="shrink-0">
                 <a
                   href={`#${group.moment}`}
-                  className="text-small flex min-h-11 items-center rounded-full border border-ink px-4 font-semibold text-ink transition hover:bg-sand/60 motion-reduce:transition-none"
+                  className="text-small flex min-h-11 items-center rounded-full border border-ink bg-card px-4 font-semibold text-ink transition hover:bg-sand/60 motion-reduce:transition-none"
                 >
                   {group.label}
                 </a>
@@ -76,17 +76,15 @@ export default async function CategoryPage({
         </nav>
       )}
 
-      <div className="mx-auto mt-6 max-w-3xl space-y-8 px-4">
+      <div className="mx-auto mt-7 max-w-3xl space-y-12 px-4">
         {groups.map((group) => (
           <section
             key={group.moment}
             id={group.moment}
             aria-labelledby={`${group.moment}-heading`}
-            className={`space-y-3 ${SCROLL_BELOW_CHIPS}`}
+            className={`space-y-9 ${SCROLL_BELOW_CHIPS}`}
           >
-            <Eyebrow as="h2" id={`${group.moment}-heading`}>
-              {group.label}
-            </Eyebrow>
+            <MomentHeading id={`${group.moment}-heading`}>{group.label}</MomentHeading>
             <PhraseList phrases={group.phrases} />
           </section>
         ))}
@@ -103,9 +101,26 @@ export default async function CategoryPage({
   );
 }
 
+/**
+ * A moment's heading: centred between two hairline rules (Dec 2026 Figma
+ * pass), so each group reads as a chapter break in a long list.
+ */
+function MomentHeading({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <h2
+      id={id}
+      className="flex items-center gap-4 text-center text-[16px] leading-[15px] font-medium tracking-[1.54px] text-brand uppercase"
+    >
+      <span aria-hidden className="h-px min-w-4 flex-1 bg-rule/50" />
+      <span className="min-w-0 text-balance">{children}</span>
+      <span aria-hidden className="h-px min-w-4 flex-1 bg-rule/50" />
+    </h2>
+  );
+}
+
 function PhraseList({ phrases }: { phrases: Phrase[] }) {
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-7">
       {phrases.map((phrase) => (
         <li key={phrase.id}>
           <PhraseCard phrase={phrase} />

@@ -18,11 +18,18 @@ export function canShow(phrase: Phrase): boolean {
 /**
  * Opens a phrase full screen (SPEC.md §14).
  *
- * `variant="text"` wraps the phrase itself: on a card or in a list the Spanish
- * is the control, marked with a small expand glyph, so no third button
- * crowds the row. `variant="icon"` is a round button for action rows.
+ * Two variants wrap the phrase itself, so the Spanish is the control:
+ * - `"text"` marks it with a small expand glyph beside it (the essentials list).
+ * - `"plain"` has no glyph of its own; the phrase card puts a `"glyph"`
+ *   trigger in its footer instead (Dec 2026 Figma pass).
  *
- * Renders its children untouched when the phrase can't be shown.
+ * Two are standalone buttons:
+ * - `"icon"`: a round outlined button for action rows.
+ * - `"glyph"`: the bare expand glyph in a 44px tap area. Callers that need
+ *   it to take no more room than the glyph pass negative margins.
+ *
+ * The wrapping variants render their children untouched when the phrase
+ * can't be shown; the standalone ones render nothing.
  */
 export function ShowTrigger({
   phrase,
@@ -31,19 +38,46 @@ export function ShowTrigger({
   children,
 }: {
   phrase: Phrase;
-  variant?: "text" | "icon";
+  variant?: "text" | "plain" | "icon" | "glyph";
   className?: string;
   children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const wraps = variant === "text" || variant === "plain";
 
-  if (!canShow(phrase)) return variant === "text" ? <div className={className}>{children}</div> : null;
+  if (!canShow(phrase)) return wraps ? <div className={className}>{children}</div> : null;
 
   const label = `Show "${phrase.natural}" full screen`;
 
   return (
     <>
-      {variant === "text" ? (
+      {variant === "plain" ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={label}
+          className={cn(
+            "-mx-2 -my-1 block w-[calc(100%+1rem)] rounded-xl px-2 py-1 text-left transition",
+            "hover:bg-sand/60 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
+            className,
+          )}
+        >
+          {children}
+        </button>
+      ) : variant === "glyph" ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={label}
+          className={cn(
+            "flex size-11 shrink-0 items-center justify-center rounded-full text-ink transition hover:bg-sand/60",
+            "active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
+            className,
+          )}
+        >
+          <Maximize2 aria-hidden className="size-3.5" />
+        </button>
+      ) : variant === "text" ? (
         <button
           type="button"
           onClick={() => setOpen(true)}

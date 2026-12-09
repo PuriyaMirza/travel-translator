@@ -270,7 +270,7 @@ export function TripPackBuilder() {
 
       {previewPhrases && (
         <div className="space-y-4">
-          <ul className="space-y-3">
+          <ul className="space-y-7">
             {previewPhrases.map((phrase) => (
               <li key={phrase.id} className="flex items-start gap-3">
                 <input
@@ -279,7 +279,7 @@ export function TripPackBuilder() {
                   onChange={() => toggle(phrase.id)}
                   disabled={busy}
                   aria-label={`Include “${phrase.sourceText}”`}
-                  className="mt-6 size-5 shrink-0 accent-ink"
+                  className="mt-[41px] size-5 shrink-0 accent-ink"
                 />
                 <div className="min-w-0 flex-1">
                   <PhraseCard phrase={phrase} />

@@ -33,15 +33,21 @@ export const showCloseClass =
   "mt-3 flex size-11 items-center justify-center rounded-full border border-inverse/30 text-inverse transition hover:border-inverse motion-reduce:transition-none";
 
 /**
- * Type size for the shown text. `display` (36px) is the floor SPEC.md §12
- * sets; a short phrase gets more, because the person reading it is at arm's
- * length. Show cards pass `scale={false}` and stay at the floor, as before.
+ * Type size for the shown text. 36px is the floor SPEC.md §12 sets; a short
+ * phrase gets more, because the person reading it is at arm's length. Show
+ * cards pass `scale={false}` and stay at the floor, as before.
+ *
+ * The floor is spelled out rather than taken from the `display` token: that
+ * token is the serif page-title face (42px, tight leading), and wrapped bold
+ * sans needs more room between lines.
  */
+const FLOOR = "text-[36px] leading-[1.111] md:text-5xl";
+
 function sizeFor(text: string, scale: boolean): string {
-  if (!scale) return "text-display md:text-5xl";
+  if (!scale) return FLOOR;
   if (text.length <= 18) return "text-[56px] leading-[1.08] md:text-7xl";
   if (text.length <= 40) return "text-[44px] leading-[1.12] md:text-6xl";
-  return "text-display md:text-5xl";
+  return FLOOR;
 }
 
 /** The text being shown, the user's English under it, and a speak button. */

@@ -1,5 +1,6 @@
 "use client";
 
+import { useShowPronunciation } from "@/lib/showPronunciation";
 import type { Phrase } from "@/lib/types";
 import { useSpeech } from "@/lib/useSpeech";
 import { Eyebrow } from "./Eyebrow";
@@ -10,9 +11,10 @@ import { SpeakButton } from "./SpeakButton";
  * Pinned repair phrases on the home screen.
  *
  * Deliberately denser than PhraseCard: this is for the moment a conversation
- * stalls, so all eight fit on one phone screen with Spanish, pronunciation and
- * a speak button visible without a tap. No literal or cultural note — those
- * belong on the full card, not here. Tapping a phrase shows it full screen
+ * stalls, so all eight fit on one phone screen with Spanish, English and a
+ * speak button visible without a tap, plus pronunciation when the traveller
+ * has switched it on (SPEC.md §5). No literal or cultural note — those belong
+ * on the full card, not here. Tapping a phrase shows it full screen
  * (SPEC.md §14).
  *
  * Not in the Stamp blues Figma frames (it shipped after them); styled to match
@@ -20,6 +22,7 @@ import { SpeakButton } from "./SpeakButton";
  */
 export function EssentialPhrases({ phrases }: { phrases: Phrase[] }) {
   const { speak, speakingId, supported } = useSpeech();
+  const showPronunciation = useShowPronunciation();
 
   return (
     <section aria-labelledby="essentials" className="space-y-[18px]">
@@ -37,9 +40,9 @@ export function EssentialPhrases({ phrases }: { phrases: Phrase[] }) {
                   {phrase.natural}
                 </span>
                 <span className="block text-[13px] leading-[18px]">{phrase.sourceText}</span>
-                <span className="block font-display text-[14px] leading-5 font-light">
-                  {phrase.pronunciation}
-                </span>
+                {showPronunciation && phrase.pronunciation && (
+                  <span className="block text-[13px] leading-[18px] text-muted italic">{phrase.pronunciation}</span>
+                )}
               </ShowTrigger>
               <SpeakButton
                 className="size-10"

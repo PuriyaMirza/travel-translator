@@ -112,9 +112,11 @@ proposal only.
   `.tagline`, `.defaultLocale` (`es-419`). `layout.tsx`
   reads it for `<title>`. `viewport.themeColor` in
   layout.tsx and `theme_color` in manifest.ts duplicate
-  `--bg-main` (`#F2F1EA`) because Next needs a static
-  literal — keep them in step. The app icons hardcode
-  navy `#1A1856` / stone `#F2F1EA` for the same reason.
+  `--bg-main` (`#FDF9ED`, cream since Dec 2026) because
+  Next needs a static literal — keep them in step. The
+  app icons hardcode navy `#1A1856` / stone `#F2F1EA`,
+  mirroring `--bg-dark` / `--text-inverse`, for the same
+  reason.
 - **Categories:** `src/lib/categories.ts` —
   `CATEGORIES` tuple is canonical and permanent.
   `VISIBLE_CATEGORIES` drops `general` (the model's
@@ -177,10 +179,10 @@ proposal only.
   field when set, else the device's value is uploaded.
   Countries come from `src/lib/destinations.ts`, keyed by
   locale.
-- `src/lib/categoryMeta.ts` — icon + gradient wash +
-  lead copy per category. Banners are CSS gradients,
-  not photography (SPEC.md §5 wants photos — still a
-  TODO).
+- `src/lib/categoryMeta.ts` — icon + lead copy per
+  category. Category pages open with a typographic
+  header (`CategoryHeader.tsx`); the gradient banner went
+  in the Dec 2026 pass, whose Figma hides it.
 - **Home feature card:** `YourTripCard.tsx` — the
   traveller's show cards and latest trip-pack phrases,
   from IndexedDB (SPEC.md §14). It replaced the daily
@@ -189,6 +191,21 @@ proposal only.
   full-screen surface. `ShowMode.tsx` feeds it a show
   card at `/cards/[id]`; `ShowPhraseOverlay.tsx` feeds it
   any phrase in a `<dialog>`, opened by `ShowTrigger.tsx`.
+  On a phrase card the Spanish is the trigger and an
+  expand glyph sits in the footer row (`variant="plain"`
+  + `variant="glyph"`).
+- **Phrase card:** `PhraseCard.tsx` follows the Dec 2026
+  Figma (SPEC.md §5 "Phrase card"). "You could also say"
+  shows only `literal` today; authored alternatives are a
+  proposal (`docs/proposals/phrase-alternatives.md`).
+- **Pronunciation switch:** `src/lib/showPronunciation.ts`
+  (localStorage + `useSyncExternalStore`, default off,
+  server snapshot off) and `PronunciationControl.tsx` in
+  the nav drawer. Every place that renders a
+  pronunciation guide reads it.
+- **Nav drawer:** portalled to `<body>`. The header's
+  `backdrop-blur` makes it the containing block for
+  fixed descendants, which clipped the drawer to 62px.
 - **Traveller:** `src/lib/traveller.ts` — speaker gender
   plus the onboarding answers, sent with every model
   call and validated server-side by `parseTraveller()`.
@@ -211,11 +228,14 @@ Footguns already paid for (see BUILDLOG.md):
   the two are allowed to diverge).
 - Cards use `rounded-card` (24px), category tiles
   `rounded-tile` (18px), the translate input
-  `rounded-field` (20px), images `rounded-image` (24px).
-- `font-display` also sets italic + Fraunces
-  `"SOFT" 0, "WONK" 1` (in `@layer utilities`,
-  globals.css). Spanish shown in show mode stays bold
-  sans for legibility.
+  `rounded-field` (20px), images `rounded-image` (24px),
+  the "You could also say" boxes `rounded-box` (3px)
+  with `border-mist` (lavender `#DDDCF1`).
+- `font-display` is Cormorant Garamond, upright (the
+  Fraunces italic utility override is gone). Show mode's
+  Spanish is bold sans at an explicit 36px floor in
+  `ShowSurface.tsx`, not `text-display`, whose 40px
+  leading suits one-line serif titles only.
 - `shadow-soft` is an `@utility`, not a theme token
   (token form self-references).
 - `src/lib/utils.ts` `cn()` extends `tailwind-merge`

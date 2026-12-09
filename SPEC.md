@@ -94,7 +94,9 @@ Display labels live in `src/lib/labels.ts`, keyed by locale:
 
 ## 5. Design system — "Voyage"
 
-Editorial, not utilitarian. The reference feel is a well-made travel magazine: generous whitespace, big confident type, photography that carries the page. Warm and unhurried, not a settings screen.
+Editorial, not utilitarian. The reference feel is a well-made travel magazine: generous whitespace, big confident type, a serif title over a light lead. Warm and unhurried, not a settings screen.
+
+Last restyled in Dec 2026 from Figma: Dialog — User Flows › "2. Situation — Food & Drink" (cream page, Cormorant Garamond titles, no category banner, the phrase card below).
 
 ### Colors
 
@@ -102,7 +104,7 @@ Editorial, not utilitarian. The reference feel is a well-made travel magazine: g
 
 ```css
 :root {
-  --bg-main:        #F2F1EA;  /* stone — page background [surface-4] */
+  --bg-main:        #FDF9ED;  /* cream — page background (Dec 2026; was stone #F2F1EA) */
   --bg-card:        #FFFFFF;
   --bg-card-subtle: #A6DCD9;  /* mint — feature cards, hovers, skeletons [surface-3] */
   --bg-dark:        #1A1856;  /* navy — overlays, show mode [surface-1] */
@@ -118,30 +120,31 @@ Editorial, not utilitarian. The reference feel is a well-made travel magazine: g
 
   --border-light:   #1A1856;  /* outlines are solid ink */
   --border-brand:   #33308A;
+  --border-subtle:  #DDDCF1;  /* lavender — the "You could also say" boxes */
 
   --shadow-soft: none;
 }
 ```
 
-Mint is for one feature surface per screen (the daily phrase, a translation result). Indigo fills are for the primary action only.
+Mint is for one feature surface per screen (the "Your trip" card, a translation result). Indigo fills are for the primary action only. `--text-inverse` stays stone (#F2F1EA): the Figma frame that moved the page to cream shows no inverse text.
 
 ### Typography
 
 Two faces, deliberately contrasted:
 
-- **Display** — Fraunces, always Light Italic with `"SOFT" 0, "WONK" 1`. Page titles and pronunciation guides.
-- **Body/UI** — Manrope for everything else, including the wordmark (Bold, caps, 0.22em tracking).
+- **Display** — Cormorant Garamond Medium, upright. Page titles. (Fraunces Light Italic until Dec 2026.)
+- **Body/UI** — Manrope for everything else, including the wordmark (Bold, caps, 0.22em tracking) and pronunciation guides (italic).
 
 | Token | Size | Weight | Line height | Notes |
 |---|---|---|---|---|
-| `display` | 36px | 300 | 40px | page titles, Fraunces italic |
-| `h1` | 24px | 300 | 1.2 | Fraunces italic |
+| `display` | 42px | 500 | 40px | page titles, Cormorant Garamond |
+| `h1` | 24px | 500 | 1.2 | Cormorant Garamond |
 | `h2` | 20px | 600 | 1.3 | |
-| `lead` | 20px | 300 | 1.5 | the airy intro paragraph on category pages |
+| `lead` | 16px | 300 | 1.5 | the airy intro paragraph on category pages |
 | `body` | 16px | 400 | 1.5 | |
 | `body-bold` | 16px | 600 | 1.5 | |
 | `small` | 14px | 400 | 1.4 | |
-| `eyebrow` | 11px | 600 | 1.35 | uppercase, 0.14em tracking, indigo, led by a 20×2px near-black rule |
+| `eyebrow` | 11px | 600 | 1.35 | uppercase, 0.14em tracking, indigo, led by a 20×1px near-black rule, 12px gap |
 | `wordmark` | 18px | 700 | 1.35 | uppercase, 0.22em tracking |
 
 ### Shape
@@ -149,6 +152,7 @@ Two faces, deliberately contrasted:
 - Cards: 24px radius — `rounded-card`.
 - Category tiles: 18px — `rounded-tile`. Translate input: 20px — `rounded-field`.
 - Inset images: 24px radius — `rounded-image`.
+- "You could also say" boxes: 3px — `rounded-box`.
 - Buttons, chips and inputs-as-links: fully rounded
 - Press state: `scale(0.98)`, 100ms. Hover: mint wash (`bg-sand/60`), no lift or shadow.
 
@@ -159,7 +163,7 @@ Two faces, deliberately contrasted:
 ```
 bg-canvas, bg-card, bg-sand, bg-charcoal, bg-rule
 text-brand, text-ink, text-muted, text-inverse
-border-hairline, border-blush
+border-hairline, border-blush, border-mist
 ```
 
 `--border-brand` maps to `border-blush` specifically, not `border-brand` — a literal `border-brand` utility resolves to `--brand`. Both are indigo today, but keep the mapping so the two can diverge.
@@ -168,7 +172,24 @@ border-hairline, border-blush
 
 The editorial reference shows one large card per screen with a carousel. **Do not build that.** It's beautiful for browsing and terrible for someone standing at a counter who needs a phrase in four seconds.
 
-Instead: **editorial header, dense body.** Each category page opens with a full-bleed banner image, an eyebrow label, a title, and a light airy lead paragraph — that's where the magazine feel lives. Below it, a plain scannable list of phrase cards. The look is editorial; the interaction is fast.
+Instead: **editorial header, dense body.** Each category page opens with an eyebrow label ("Situation"), a title, and a light airy lead paragraph — that's where the magazine feel lives. (The full-bleed banner was dropped in the Dec 2026 pass; the Figma hides it.) Below it, the moment chips, then a plain scannable list of phrase cards under centred moment headings (an uppercase 16px label between two hairline rules). The look is editorial; the interaction is fast.
+
+### Phrase card
+
+Top to bottom, inside a white card with an ink outline (28px padding, 24px between blocks):
+
+1. The English, 24px regular, with the save button beside it.
+2. A hairline rule.
+3. The Spanish (`natural`), 24px semibold, with the speak button beside it. Its pronunciation guide sits under it when the pronunciation switch is on.
+4. "You could also say": boxes, each with the words, a speaker glyph and how it differs. The whole box speaks its text. Today the only box is `literal`, labelled "More formal", shown when it differs from `natural`; authored alternatives are proposed in `docs/proposals/phrase-alternatives.md`.
+5. The cultural note, when there is one.
+6. A footer row: "They might say (n)" (section 14) on the left, the show-full-screen glyph on the right.
+
+On a fill-in-the-blank template the save button floats, so the sentence and its chip can wrap beneath it at the card's full width. Cards in a list sit 28px apart.
+
+### Pronunciation guides
+
+Hidden by default, the owner's call in the Dec 2026 pass. A switch in the nav drawer ("Pronunciation") shows them on phrase cards, the essentials list and the translate result. It is a per-device display preference in `localStorage`, not synced and not cleared by sign-out. The guides stay in the data: every preset still has one (section 14).
 
 ### Navigation
 
@@ -181,7 +202,7 @@ Header bar: hamburger left, wordmark centered, account avatar right. No floating
 | Route | Purpose |
 |---|---|
 | `/` | Home. Wordmark, freeform translate entry point, pinned essentials, the "Your trip" card (section 14), 2-column category grid. |
-| `/phrasebook/[category]` | Editorial banner + phrase list for one category, grouped by moment (section 14). |
+| `/phrasebook/[category]` | Editorial header + phrase list for one category, grouped by moment (section 14). |
 | `/translate` | Freeform input, result card with literal + natural + cultural note + pronunciation. |
 | `/vault` | Saved phrases. Filter by category. |
 | `/api/translate` | POST. Server route → Anthropic. |
@@ -553,7 +574,7 @@ Spanish marks the speaker's gender in phrases travelers say constantly: *alérgi
 ### Show mode (`/cards/[id]`)
 
 - Full screen, `--bg-dark` background, `--text-inverse` text. The header is hidden. A close control sits top-left, inside `env(safe-area-inset-top)`.
-- The Spanish is set in the `display` token (32px/700) at minimum. It shows the card's **`literal`** field, not `natural`: section 8 defines `literal` as "correct, neutral, safe in formal settings", which is the register you want in front of a pharmacist.
+- The Spanish is set in bold sans at 36px minimum (no longer tied to the `display` token, which is now the serif title face). It shows the card's **`literal`** field, not `natural`: section 8 defines `literal` as "correct, neutral, safe in formal settings", which is the register you want in front of a pharmacist.
 - The user's English `sourceText` sits underneath in `small` and `--text-muted`, so a bilingual reader can check it and the user knows exactly what they're showing.
 - Speak button (existing `useSpeech`) for reading it aloud.
 - The Screen Wake Lock API keeps the screen on while show mode is open. This is progressive: where the API is missing, nothing breaks and nothing is shown.
@@ -629,7 +650,7 @@ Built in this order, each phase shipped before the next:
 
 - `ShowMode` splits into a presentational `ShowSurface` (the section 12 layout, speak button and wake lock) and the loader that feeds it a show card. `/cards/[id]` behaves as before.
 - Any phrase opens the same surface as a **client overlay, not a route**: the phrase may come from the bundle, from a translate result held in memory, or from IndexedDB, and the overlay is handed the phrase it was opened from. It therefore works offline everywhere with no lookup and no service-worker change.
-- Entry point: on a phrase card and in the essentials list, **the phrase itself is the control** — tapping the Spanish opens it, and a small expand glyph marks it as tappable. A third round button would add about 50px to every card in a list that is meant to be dense. The translate result has room, so it gets an icon button in its action row. Either way it appears only when the phrase's target language is the locale's language; an es→en result has nothing to show a local.
+- Entry point: on a phrase card and in the essentials list, **the phrase itself is the control** — tapping the Spanish opens it. In the essentials list a small expand glyph beside the phrase marks it as tappable; on a phrase card the glyph sits in the card's footer row (since the Dec 2026 pass), opposite "They might say", so it adds no height. The translate result has room, so it gets an icon button in its action row. Either way it appears only when the phrase's target language is the locale's language; an es→en result has nothing to show a local.
 - The overlay shows **`natural`** (the card leads with it and speaks it). Show cards keep `literal` (section 12).
 - Short phrases scale up beyond the `display` minimum. Long ones wrap at it.
 - Close control, Escape, and the device's back button all close it. The overlay pushes a history entry so Back closes the overlay instead of leaving the page.
@@ -665,7 +686,7 @@ A **moment** is a sub-group within a category ("Ordering", "Paying"). In code it
 
 - Moment slugs are lowercase English and permanent, with labels in `src/lib/labels.ts` (section 2, rule 3). They are unique within a category, not globally, so data keys on `category + moment`. The ordered list per category lives in `src/lib/moments.ts`.
 - `phrases.moment` is nullable. A phrase with none falls into an unlabelled group at the end, so locales without moments keep working.
-- The category page stays one scrolling page. Under the banner, a sticky row of chips jumps to each group; each group is led by an eyebrow heading. Nothing is hidden behind a tap.
+- The category page stays one scrolling page. Under the header, a sticky row of chips jumps to each group; each group is led by a centred heading between two rules (section 5). Nothing is hidden behind a tap.
 - Every es-419 preset has a pronunciation guide before moments ship, so all 100 phrases show, not the 50 that had guides. Eight `general` phrases that were not essentials had no page to appear on; they keep their ids and move to the category a traveller would look in (for example "Where is the ATM?" to shopping).
 
 ### Likely replies

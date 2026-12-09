@@ -1,6 +1,7 @@
 "use client";
 
 import { categoryLabel } from "@/lib/labels";
+import { useShowPronunciation } from "@/lib/showPronunciation";
 import type { Phrase } from "@/lib/types";
 import { useSpeech } from "@/lib/useSpeech";
 import { LikelyReplies } from "./LikelyReplies";
@@ -16,10 +17,12 @@ import { SpeakButton } from "./SpeakButton";
  * §14, Spanish results only) and the "Save to vault" pill.
  *
  * Literal is shown only when it differs from natural, same rule as PhraseCard,
- * so the card never repeats itself.
+ * so the card never repeats itself. Pronunciation shows only when the
+ * traveller has switched it on in the nav drawer (SPEC.md §5).
  */
 export function TranslationResult({ phrase }: { phrase: Phrase }) {
   const { speak, speakingId, supported } = useSpeech();
+  const showPronunciation = useShowPronunciation();
   // Absent on presets (always Spanish); translation results are bidirectional.
   const language = phrase.targetLanguage ?? "es";
   const direction = language === "es" ? "EN → ES" : "ES → EN";
@@ -51,9 +54,9 @@ export function TranslationResult({ phrase }: { phrase: Phrase }) {
           </ResultBlock>
         )}
 
-        {phrase.pronunciation && (
+        {showPronunciation && phrase.pronunciation && (
           <ResultBlock label="Pronunciation">
-            <p className="font-display text-[17px] leading-6 font-light">{phrase.pronunciation}</p>
+            <p className="text-[17px] leading-6 italic">{phrase.pronunciation}</p>
           </ResultBlock>
         )}
 
