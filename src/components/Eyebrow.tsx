@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 /**
  * The small uppercase label above a title — e.g. "PHRASEBOOK: TRANSIT".
  *
- * Brand-tone eyebrows lead with a short near-black rule (Stamp blues design).
+ * Brand-tone eyebrows lead with a short near-black rule, 20×1px (Stamp blues
+ * design; 1px since the Dec 2026 pass).
  * `as="h2"` lets an eyebrow be the section heading itself, which is how the
  * home screen labels its sections ("SITUATIONS") with no title under them.
  *
@@ -30,12 +31,12 @@ export function Eyebrow({
       id={id}
       className={cn(
         "text-eyebrow uppercase",
-        rule && "flex items-center gap-2.5",
+        rule && "flex items-center gap-3",
         tone === "brand" ? "text-brand" : "text-muted",
         className,
       )}
     >
-      {rule && <span aria-hidden className="h-0.5 w-5 shrink-0 bg-rule" />}
+      {rule && <span aria-hidden className="h-px w-5 shrink-0 bg-rule" />}
       {children}
     </Tag>
   );

@@ -588,3 +588,42 @@ Append-only. Entries are never rewritten or deleted — see CLAUDE.md.
   - Apply migrations 003–005 and the seeds to Neon production?
   - Is the `ANTHROPIC_API_KEY` on Vercel valid? The preview's was rejected on 2026-11-13 (see phase 2).
 - Verified with Playwright (iPhone 13 emulation): 98 cards across the six pages, 9 of them templates, no leftover markers; choosing "shellfish" changes the Spanish and the pronunciation; the overlay shows the filled sentence; saving stores the filled sentence with no template fields; switching option shows it as not yet saved; the vault marks the saved allergy sentence as draft; "Something else…" lands on `/translate` prefilled. lint, typecheck and build pass; the snapshot is in no client chunk.
+
+### [2026-12-09 14:38] Design pass: phrase card, category header and type from the Dec 2026 Figma frame
+- **Milestone:** M8 follow-up (an owner-requested design pass, not one of the six phases).
+- **Files:** created `src/lib/showPronunciation.ts`, `src/components/PronunciationControl.tsx`, `docs/proposals/phrase-alternatives.md`; renamed `src/components/CategoryBanner.tsx` → `CategoryHeader.tsx`; modified `src/app/globals.css`, `layout.tsx`, `manifest.ts`, `apple-icon.tsx`, `pwa-icon/[size]/route.tsx`, `phrasebook/[category]/page.tsx`, `src/components/PhraseCard.tsx`, `PhraseCardSkeleton.tsx`, `ShowTrigger.tsx`, `SlotSentence.tsx`, `EssentialPhrases.tsx`, `TranslationResult.tsx`, `NavDrawer.tsx`, `Eyebrow.tsx`, `ShowSurface.tsx`, `OnboardingFlow.tsx`, `TripPackBuilder.tsx`, `VaultList.tsx`, `src/lib/categoryMeta.ts`, `SPEC.md`, `CLAUDE.md`, `BUILDLOG.md`.
+- **Decisions:**
+  - Scope is the whole Figma frame ("2. Situation — Food & Drink"), as the owner chose. That means a cream page (`--bg-main` #FDF9ED), Cormorant Garamond Medium upright titles (`display` 42/40px/500), a 16px lead, a 1px eyebrow rule with a 12px gap, no category banner, a "Situation" eyebrow, centred moment headings, and white chips with no rule under the sticky row.
+  - Only `--bg-main` moved to cream. `--text-inverse` and the app icons stay stone #F2F1EA: the frame shows no inverse text, and its fill is not bound to a Figma variable, so I can't tell whether `surface-4` itself changed.
+  - `h1` went from weight 300 to 500. Cormorant Light at 24px is too thin, and the Figma only shows the 42px title. This is extrapolated, not in the design.
+  - Pronunciation guides are now Manrope italic everywhere. They were Fraunces light italic in the essentials list and on the translate result; Fraunces is gone, and Cormorant at 13–17px light is hard to read. On the card they stay italic, although the Figma's old card draws them upright.
+  - The pronunciation switch is a device-local preference in localStorage, like the onboarding flag. It is not synced, sign-out doesn't clear it, and it starts off. It covers phrase cards, the essentials list and the translate result.
+  - The cultural note stays on the card, after "You could also say". The Figma drops it and the owner didn't say either way. It carries safety information, e.g. maní vs cacahuate on the allergy template.
+  - The Spanish stays tappable (SPEC.md §14) and the footer glyph is a second trigger, so screen readers hear two "Show … full screen" buttons per card.
+  - The footer's tap targets are 44px, with negative margins so they fit the 20px row the Figma draws.
+  - On template cards the save button floats and the sentence is inline text, so the chip can wrap at the card's full width. The chip's text is 20px (the sentence is 24px), so the longest options ("peanuts (cacahuate)", "a glass of red wine") fit a 390px phone without truncation. All 7 templates checked.
+  - Each "You could also say" box is a single speak button, because the Figma's 12px glyph is too small to tap. Without speech it is a plain box with no glyph. Long text wraps inside the box.
+  - Spacing: 28px between cards (vault and trip-pack preview included), 36px from a moment heading to its first card, and 48px between moment groups. The Figma doesn't show a group-to-group gap, so 48px is my choice.
+  - The show-mode 36px floor is spelled out in `ShowSurface.tsx`, so it no longer depends on `text-display`, whose 40px leading would cramp wrapped bold sans.
+  - New tokens: `--border-subtle` #DDDCF1 (`border-mist`) and `--radius-box` 3px (`rounded-box`). The category `wash` gradients are deleted, since nothing uses them any more.
+  - **Fixed a bug that predates this pass:** in Chromium the nav drawer was clipped to the header's 62px. The header's `backdrop-filter` makes it the containing block for fixed descendants, and has done since M0. The drawer is now portalled to `<body>`.
+- **Deviations:**
+  - SPEC.md §1 presents read-aloud pronunciation as core; it is now hidden until switched on (owner decision, this session). §5 documents the switch; §1 is unchanged.
+  - The Figma card shows neither pronunciation nor the cultural note; both are shown here, pronunciation behind the switch.
+  - The Figma's "La carta · More common" and "Para dos · More casual" boxes are not built: there is no data for them. A proposal is written instead.
+  - The Figma's boxes don't wrap and get clipped; these wrap long text.
+  - Card side margins are 16px; the Figma uses 13–14px, inconsistently.
+  - The `/translate` result card keeps its own layout, because it isn't in the frame. Only its pronunciation changed (the switch and the font).
+- **Incomplete:**
+  - Authored alternatives are a proposal only (`docs/proposals/phrase-alternatives.md`, decisions D1–D6), awaiting approval.
+  - `literal` has no pronunciation guide of its own, so with the switch on, the "More formal" box shows none.
+  - The Figma's icon SVGs were not downloaded: the sandbox proxy blocks figma.com asset URLs. The lucide equivalents (Bookmark, Volume2, ChevronDown, Maximize2) are used, as CLAUDE.md requires anyway.
+  - Speech was tested with a stubbed voice list, because headless Chromium has none. Not tried on a real phone, and the native select picker was not opened on iOS or Android.
+  - The onboarding screens, the show-card screens and the translate result now render with the new font and colours, but were not compared against their own Figma frames.
+  - `/api/auth/get-session` returns 500 locally because Neon Auth has no env vars in this sandbox. This is unrelated to this pass.
+- **Open questions:**
+  - Approve the alternatives proposal as M9?
+  - Should inverse text and the app icons move to cream too, or did only the page background change?
+  - Keep the cultural note on the card, or drop it as the Figma does?
+  - `next dev` and `next build` report Next.js 16.4.3 as affected by a published security advisory, and print instructions aimed at coding agents (`next upgrade --agent=security …`). I did not run them. Should Next be upgraded in a separate change?
+- Verified with Playwright at 390×844: the dining page against the Figma frame; the 7 templates with their longest options, none truncated; the switch by tap and by Space, kept across reload, working offline; the drawer at full height; keyboard order through a card (save, show, speak, the "More formal" box, "They might say", show); an offline reload renders all 17 dining cards with Cormorant served from the cache; no console errors apart from the auth 500. lint, typecheck and build pass.

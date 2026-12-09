@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Manrope } from "next/font/google";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { ChromeGate } from "@/components/ChromeGate";
 import { Header } from "@/components/Header";
 import { OfflineBanner } from "@/components/OfflineBanner";
@@ -8,13 +8,11 @@ import { SyncProvider } from "@/components/SyncProvider";
 import { brand } from "@/lib/brand";
 import "./globals.css";
 
-// Fraunces carries the titles (light italic, "WONK" on) — the axes must be
-// requested here or font-variation-settings in globals.css has nothing to act on.
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+// Cormorant Garamond carries the page titles (Medium, upright). A variable
+// font, so one file covers every weight the titles use.
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["SOFT", "WONK"],
   display: "swap",
 });
 
@@ -34,9 +32,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   // Mirrors --bg-main in globals.css so the browser chrome blends into the
-  // stone header. Duplicated because Next needs a static value at build
+  // cream header. Duplicated because Next needs a static value at build
   // time; keep the two in step (also manifest.ts).
-  themeColor: "#F2F1EA",
+  themeColor: "#FDF9ED",
   // Required for env(safe-area-inset-*) to resolve on iOS, or the header
   // bleeds into the Dynamic Island (SPEC.md §9).
   viewportFit: "cover",
@@ -46,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${manrope.variable} h-full antialiased`}
+      className={`${cormorant.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="font-sans text-body flex min-h-full flex-col">
         <ChromeGate>

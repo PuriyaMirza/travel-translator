@@ -214,7 +214,7 @@ export function OnboardingFlow() {
           <div className="flex flex-1 flex-col justify-center gap-4">
             <Eyebrow>Before you go</Eyebrow>
             {/* Upright on purpose (owner feedback): the one non-italic Fraunces title. */}
-            <h1 className="font-display text-[44px] leading-[1.05] font-light text-balance text-ink not-italic!">
+            <h1 className="font-display text-[44px] leading-[1.05] font-light text-balance text-ink">
               Let&rsquo;s tune {brand.name} to your trip.
             </h1>
             <p className="text-lead text-muted">

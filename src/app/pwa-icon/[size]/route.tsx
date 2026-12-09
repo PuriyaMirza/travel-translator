@@ -9,7 +9,7 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-// Brand initial, cream on crimson (mirrors --brand / --bg-main). Satori only
+// Brand initial, stone on navy (mirrors --text-inverse / --bg-dark). Satori only
 // loads its bundled sans, so this is a legible glyph rather than the serif
 // wordmark. Maskable icons get a larger safe-zone margin.
 export async function GET(
