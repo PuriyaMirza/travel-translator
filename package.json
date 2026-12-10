@@ -16,7 +16,7 @@
     "clsx": "^2.1.1",
     "idb": "^8.0.4",
     "lucide-react": "^1.33.0",
-    "next": "16.4.3",
+    "next": "16.5.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "tailwind-merge": "^3.6.0",
@@ -24,12 +24,17 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "20.19.43",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@neondatabase/auth": {
+      "zod": "$zod"
+    }
   }
 }
